@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Panel de Administrador</h2>
+
+<h3>Usuarios</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Rol</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in usuarios %}
+        <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.role }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Solicitudes</h3>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Cliente</th>
+            <th>Servicio</th>
+            <th>Empleado asignado</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in solicitudes %}
+        <tr>
+            <td>{{ s.cliente.username }}</td>
+            <td>{{ s.service.title }}</td>
+            <td>{% if s.empleado %}{{ s.empleado.username }}{% else %}-{% endif %}</td>
+            <td class="{% if s.status=='pendiente' %}bg-warning{% elif s.status=='en_progreso' %}bg-primary text-white{% else %}bg-success text-white{% endif %}">
+                {{ s.status }}
+            </td>
+            <td>
+                {% if not s.empleado %}
+                <form method="POST" action="{{ url_for('main.asignar_empleado', solicitud_id=s.id) }}">
+                    <select name="empleado_id" class="form-select form-select-sm" required>
+                        {% for u in usuarios if u.role=='empleado' %}
+                        <option value="{{ u.id }}">{{ u.username }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-success btn-sm mt-1">Asignar</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
